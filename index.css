@@ -1,0 +1,267 @@
+/* ── Reset & Base ───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0e0e10;
+  --surface:    #18181c;
+  --panel:      #1f1f25;
+  --border:     #2e2e38;
+  --text:       #f0f0f5;
+  --muted:      #7070a0;
+  --accent:     #c8f000;       /* electric chartreuse */
+  --operator:   #ff6b35;       /* punchy orange */
+  --equals:     var(--accent);
+  --btn-bg:     #26262e;
+  --btn-hover:  #32323d;
+  --btn-active: #3c3c4a;
+  --radius-lg:  20px;
+  --radius-btn: 12px;
+  --shadow:     0 24px 60px rgba(0,0,0,.7), 0 4px 12px rgba(0,0,0,.4);
+  --font-display: 'Share Tech Mono', monospace;
+  --font-ui:      'Syne', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  /* subtle noise texture */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* ── Wrapper ────────────────────────────────────────────── */
+.wrapper {
+  perspective: 900px;
+}
+
+/* ── Calculator shell ───────────────────────────────────── */
+.calculator {
+  width: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: floatIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(24px) rotateX(4deg); }
+  to   { opacity: 1; transform: translateY(0) rotateX(0); }
+}
+
+/* ── Brand label ────────────────────────────────────────── */
+.brand {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: .22em;
+  color: var(--muted);
+  text-align: right;
+  user-select: none;
+}
+
+/* ── Display ────────────────────────────────────────────── */
+.display {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-height: 96px;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.expression {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 18px;
+  word-break: break-all;
+  text-align: right;
+  transition: opacity .15s;
+}
+
+.result {
+  font-family: var(--font-display);
+  font-size: 42px;
+  color: var(--text);
+  line-height: 1;
+  word-break: break-all;
+  text-align: right;
+  transition: transform .1s, color .15s;
+}
+
+.result.pulse {
+  animation: pulse .15s ease-out;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1.04); color: var(--accent); }
+  100% { transform: scale(1);    color: var(--text); }
+}
+
+/* ── Button grid ────────────────────────────────────────── */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* ── Base button ────────────────────────────────────────── */
+.btn {
+  height: 62px;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: var(--btn-bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: background .12s, transform .08s, box-shadow .12s;
+  /* top highlight line */
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover  { background: var(--btn-hover); }
+.btn:active { background: var(--btn-active); transform: scale(.94); }
+
+/* ripple */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--rx,50%) var(--ry,50%), rgba(255,255,255,.18) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity .4s;
+}
+.btn.rippling::after { opacity: 1; transition: opacity 0s; }
+
+/* wide (0 key) */
+.btn.wide {
+  grid-column: span 2;
+  text-align: left;
+  padding-left: 22px;
+}
+
+/* accent (AC, +/-, %) */
+.btn.accent {
+  background: #2a2a35;
+  color: var(--accent);
+}
+.btn.accent:hover  { background: #313140; }
+.btn.accent:active { background: #3a3a50; }
+
+/* operator keys */
+.btn.operator {
+  background: rgba(255, 107, 53, .14);
+  color: var(--operator);
+  font-size: 22px;
+}
+.btn.operator:hover  { background: rgba(255,107,53,.22); }
+.btn.operator:active { background: rgba(255,107,53,.32); }
+.btn.operator.active {
+  background: var(--operator);
+  color: #fff;
+}
+
+/* equals key */
+.btn.equals {
+  background: var(--accent);
+  color: #0e0e10;
+  font-size: 22px;
+}
+.btn.equals:hover  { background: #d8ff10; }
+.btn.equals:active { background: #b5de00; transform: scale(.94); }
+
+
+
+
+
+
+
+
+
+
+/* added css */
+
+
+/* ── RESPONSIVE FIXES ─────────────────────────────── */
+
+/* Tablets */
+@media (max-width: 480px) {
+  .calculator {
+    width: 92vw;
+    padding: 16px;
+  }
+
+  .btn {
+    height: 56px;
+    font-size: 16px;
+  }
+
+  .result {
+    font-size: 36px;
+  }
+
+  .expression {
+    font-size: 12px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 360px) {
+  .calculator {
+    width: 95vw;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .btn {
+    height: 52px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+
+  .buttons {
+    gap: 8px;
+  }
+
+  .result {
+    font-size: 30px;
+  }
+
+  .expression {
+    font-size: 11px;
+  }
+
+  .brand {
+    font-size: 9px;
+  }
+}
+
+/* Very small devices (rare but safe) */
+@media (max-width: 300px) {
+  .btn {
+    height: 48px;
+    font-size: 14px;
+  }
+
+  .result {
+    font-size: 26px;
+  }
+}
